@@ -195,6 +195,13 @@ in
     };
   };
 
+  # dotfiles 同梱の git hook（共有設定へのローカル状態混入を止める）を有効にする。
+  home.activation.dotfilesGitHooks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ -d "$HOME/dotfiles/.git" ]; then
+      run ${pkgs.git}/bin/git -C "$HOME/dotfiles" config core.hooksPath .githooks
+    fi
+  '';
+
   # Hunk の SKILL.md を Claude Code / Agent Skills 対応クライアントから参照可能にする。
   # out-of-store symlink の参照先である dotfiles ツリー側へ、activation で Nix ストア内の
   # skill を指すシンボリックリンクを貼り直し、hunk のバージョンアップに追従する。

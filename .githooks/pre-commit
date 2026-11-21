@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# 共有の Codex 設定に、Codex が書くローカル状態（trust 済みパスなど）が混ざった commit を止める。
+# ローカル状態は gitignore 済みの home-manager/codex/state.toml に置く。
+f=home-manager/codex/config.toml
+git diff --cached --quiet -- "$f" && exit 0
+bad=$(git show ":$f" 2>/dev/null | grep -nE '^\[(projects|hooks\.state|notice)[].]|trust_level|trusted_hash|last_updated|last_revision|/Users/')
+[ -z "$bad" ] && exit 0
+echo "❌ $f にローカル状態が入っています（state.toml へ移すか消してください）:" >&2
+echo "$bad" | head -10 >&2
+exit 1
