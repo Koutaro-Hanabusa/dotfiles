@@ -4,7 +4,9 @@
 #
 # 注意: このファイルが karabiner.json の唯一の生成元。Karabiner GUI で編集しても
 # home-manager switch で上書きされるため、変更はここに書くこと。
-{ lib, ... }:
+# Karabiner は karabiner.json が書き込み可能でないと警告を出すので、Nix store への
+# symlink ではなく、switch のたびに書き込み可能な実ファイルとしてコピーする。
+{ lib, pkgs, ... }:
 
 let
   # ── 共通の条件・パーツ ───────────────────────────────
@@ -275,5 +277,9 @@ let
   };
 in
 {
-  home.file.".config/karabiner/karabiner.json".text = builtins.toJSON karabinerConfig;
+  home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run rm -f "$HOME/.config/karabiner/karabiner.json"
+    run install -D -m 600 ${pkgs.writeText "karabiner.json" (builtins.toJSON karabinerConfig)} \
+      "$HOME/.config/karabiner/karabiner.json"
+  '';
 }
