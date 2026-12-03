@@ -5,6 +5,7 @@
 フォーカスして（見て）赤を消し、エージェントがいなくなったら元に戻す。
 herdr サイドバーのエージェント行にも、印（🔄/❗）と同じ色の文字を pane metadata の
 $tint_mark / $tint_<色キー>_label で出す（config.toml）。
+ペインの枠には、エージェントが付けたターミナルタイトル（作業の要約）を pane metadata の title で出す。
 状態は herdr 自身の検出（サイドバーのアイコンと同じ）を session.snapshot で読むので、
 Claude / Codex のどちらでも動き、hooks は要らない。色はペインの tty に OSC 11 を書いて変える。
 イベント購読だと取りこぼした変化で色が残るので、毎秒のスナップショットで常に今の状態に合わせる。
@@ -14,6 +15,7 @@ herdr が止まると例外で終了し、launchd（KeepAlive）が起動し直�
 import functools
 import json
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -53,6 +55,12 @@ def want(agent: dict | None, seen: dict, front) -> str | None:
     if seen.get(p, UNKNOWN) != seq and agent.get("focused") and front():
         seen[p] = seq
     return None if seen.get(p, UNKNOWN) == seq else "stopped"
+
+
+def title(pane: dict) -> str | None:
+    """枠に出す作業内容。エージェントのターミナルタイトルから先頭のスピナー（✳ ◐ など）を外す。"""
+    t = re.sub(r"^[^\w\s]+\s+", "", pane.get("terminal_title") or "") if pane.get("agent") else ""
+    return None if t in ("", "Claude Code") else t  # まだ話題が決まっていないセッションは agent 名のままにする
 
 
 def due(shown: dict, target: dict, since: dict, now: float) -> dict:
@@ -104,10 +112,17 @@ def report(pane_id: str, key: str | None) -> None:
     request("pane.report_metadata", {"pane_id": pane_id, "source": "dotfiles:agent-tint", "tokens": tokens})
 
 
+def report_title(pane_id: str, t: str | None) -> None:
+    params = {"pane_id": pane_id, "source": "dotfiles:agent-title"}
+    params.update({"title": t} if t else {"clear_title": True})
+    request("pane.report_metadata", params)
+
+
 def main() -> None:
     # 背景色（shown）とサイドバーの印（marked）は別々に失敗しうるので、実際に書けた状態を別々に持つ。
     shown: dict = {}
     marked: dict = {}
+    titled: dict = {}
     target: dict = {}
     since: dict = {}
     ttys: dict = {}
@@ -138,7 +153,7 @@ def main() -> None:
             now = time.monotonic()
             for p in list(target):
                 if p not in panes:  # 閉じたペイン。pane id が再利用されても古い tty に書かない
-                    for d in (shown, marked, target, since, ttys, seen):
+                    for d in (shown, marked, titled, target, since, ttys, seen):
                         d.pop(p, None)
             for p, t in panes.items():
                 if first:
@@ -153,6 +168,14 @@ def main() -> None:
                     except (OSError, KeyError, ValueError):
                         continue  # その出力だけ、書けるまで次の周回でやり直す（ペインが閉じれば止む）
                     state[p] = key
+            for pane in snap["panes"]:
+                p, t = pane["pane_id"], title(pane)
+                if titled.get(p, UNKNOWN) != t:
+                    try:
+                        report_title(p, t)
+                    except (OSError, KeyError, ValueError):
+                        continue
+                    titled[p] = t
             time.sleep(POLL)
     finally:
         # launchctl での停止や設定から外したときに、付けた色を残さない。
@@ -163,6 +186,12 @@ def main() -> None:
                         write(p, None)
                     except (OSError, KeyError, ValueError):
                         pass
+        for p, t in titled.items():
+            if t:
+                try:
+                    report_title(p, None)
+                except (OSError, KeyError, ValueError):
+                    pass
 
 
 if __name__ == "__main__":
@@ -186,6 +215,11 @@ if __name__ == "__main__":
         assert due(shown, target, since, 12.0) == {"a": "stopped", "c": "working"}
         assert due({"a": "stopped"}, {"a": None}, {"a": 10.0}, 10.0) == {"a": None}  # エージェント終了で即リセット
         assert due({"a": UNKNOWN}, {"a": None}, {"a": 10.0}, 10.0) == {"a": None}  # 起動直後は残った色を消す
+        assert title({"agent": "claude", "terminal_title": "\u2733 PR #1 のレビュー"}) == "PR #1 のレビュー"
+        assert title({"agent": "claude", "terminal_title": "\u25d0 PR #1 のレビュー"}) == "PR #1 のレビュー"  # スピナーが回っても同じ
+        assert title({"agent": "claude", "terminal_title": "#1 のレビュー"}) == "#1 のレビュー"
+        assert title({"agent": "claude", "terminal_title": "\u2733 Claude Code"}) is None
+        assert title({"agent": None, "terminal_title": "zsh"}) is None
         assert terminal_in_front() in (True, False)
         print("ok")
         sys.exit(0)
