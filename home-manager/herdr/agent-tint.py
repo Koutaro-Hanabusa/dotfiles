@@ -26,6 +26,9 @@ import time
 COLORS = {"working": "#2A5232", "stopped": "#5A2328"}
 POLL = 1.0  # スナップショットを読む間隔（秒）
 HOLD = 1.5  # working から外れても、herdr の検出の一瞬の揺れで点滅しないようにこの秒数だけ待つ
+# 枠の title は期限付きで送り、半分経ったら送り直す。終了時に消すと、kickstart -k で起動し直した
+# 新しいプロセスの送信より後に届いて消してしまうので、止まったプロセスの title は期限切れで消す。
+TITLE_TTL = 60.0
 UNKNOWN = "?"  # 起動直後のペイン。前のプロセスが付けた色が残っているかもしれないので必ず書き直す
 # サイドバーの印（絵文字）と、エージェント名の横に出す文字。文字の色は config.toml 側で付ける。
 MARKS = {"working": "🔄", "stopped": "❗"}  # 並ぶと色だけでは見分けにくいので形も変える
@@ -58,8 +61,11 @@ def want(agent: dict | None, seen: dict, front) -> str | None:
 
 
 def title(pane: dict) -> str | None:
-    """枠に出す作業内容。エージェントのターミナルタイトルから先頭のスピナー（✳ ◐ など）を外す。"""
-    t = re.sub(r"^[^\w\s]+\s+", "", pane.get("terminal_title") or "") if pane.get("agent") else ""
+    """枠に出す作業内容。エージェントのターミナルタイトルから先頭のスピナー（✳ ◐ など）を外す。
+
+    枠では報告した title が手動のペイン名（label）より優先されるので、名前を付けたペインには出さない。
+    """
+    t = re.sub(r"^[^\w\s]+\s+", "", pane.get("terminal_title") or "") if pane.get("agent") and not pane.get("label") else ""
     return None if t in ("", "Claude Code") else t  # まだ話題が決まっていないセッションは agent 名のままにする
 
 
@@ -114,7 +120,7 @@ def report(pane_id: str, key: str | None) -> None:
 
 def report_title(pane_id: str, t: str | None) -> None:
     params = {"pane_id": pane_id, "source": "dotfiles:agent-title"}
-    params.update({"title": t} if t else {"clear_title": True})
+    params.update({"title": t, "ttl_ms": int(TITLE_TTL * 1000)} if t else {"clear_title": True})
     request("pane.report_metadata", params)
 
 
@@ -170,12 +176,13 @@ def main() -> None:
                     state[p] = key
             for pane in snap["panes"]:
                 p, t = pane["pane_id"], title(pane)
-                if titled.get(p, UNKNOWN) != t:
+                last, at = titled.get(p, (UNKNOWN, now))
+                if last != t or (t and now - at > TITLE_TTL / 2):
                     try:
                         report_title(p, t)
                     except (OSError, KeyError, ValueError):
                         continue
-                    titled[p] = t
+                    titled[p] = (t, now)
             time.sleep(POLL)
     finally:
         # launchctl での停止や設定から外したときに、付けた色を残さない。
@@ -186,12 +193,6 @@ def main() -> None:
                         write(p, None)
                     except (OSError, KeyError, ValueError):
                         pass
-        for p, t in titled.items():
-            if t:
-                try:
-                    report_title(p, None)
-                except (OSError, KeyError, ValueError):
-                    pass
 
 
 if __name__ == "__main__":
@@ -220,6 +221,7 @@ if __name__ == "__main__":
         assert title({"agent": "claude", "terminal_title": "#1 のレビュー"}) == "#1 のレビュー"
         assert title({"agent": "claude", "terminal_title": "\u2733 Claude Code"}) is None
         assert title({"agent": None, "terminal_title": "zsh"}) is None
+        assert title({"agent": "claude", "terminal_title": "\u2733 PR #1 のレビュー", "label": "手動名"}) is None
         assert terminal_in_front() in (True, False)
         print("ok")
         sys.exit(0)

@@ -16,6 +16,8 @@ max_context_tokens = 8500
 [tui]
 status_line = ["model-with-reasoning", "current-dir", "project-name", "git-branch", "pull-request-number", "used-tokens", "model", "branch-changes", "context-remaining", "context-used", "five-hour-limit", "task-progress"]
 status_line_use_colors = true
+# ターミナルタイトルにスレッドの題名を出す。herdr のペインの枠に作業内容として出る（herdr/agent-tint.py）。
+terminal_title = ["thread-title"]
 pet = "null-signal"
 theme = "monokai-extended"
 
