@@ -104,21 +104,19 @@
         fi
       }
 
-      _open_herdr_editor_split() {
+      _open_rex_editor_split() {
         # 注意: interactive / -t チェックは入れない。
         # nvim() から `$()` 経由で呼ばれた subshell は非インタラクティブかつ stdout がパイプ
         # なので、それらを条件にすると split が絶対に生えない。
-        # HERDR_PANE_ID は herdr pane 内でしか set されないので、これだけで判定に十分。
-        [[ -n "''${HERDR_PANE_ID:-}" ]] || return 0
-        command -v herdr >/dev/null 2>&1 || return 0
+        # REX_BLOCK は Rex のペイン内でしか set されないので、これだけで判定に十分。
+        [[ -n "''${REX_BLOCK:-}" ]] || return 0
+        command -v rex >/dev/null 2>&1 || return 0
         command -v jq >/dev/null 2>&1 || return 0
 
-        # `herdr pane split --current --direction right` は現在の pane を分割するため、
-        # ワークスペースの右端かどうかに関わらず常に成功する。
-        # ratio 0.7 → 元 pane が 70%、右 split が 30% になる。
+        # 自分のペインの右に 30% 幅の shell を、フォーカスを奪わずに開く。
         local split_output
-        split_output=$(command herdr pane split --current --direction right --ratio 0.7 --cwd "$PWD" --no-focus 2>/dev/null) || return 0
-        printf '%s' "$split_output" | command jq -r '.result.pane.pane_id // empty' 2>/dev/null
+        split_output=$(command rex split -b "$REX_BLOCK" --ratio 30 --cwd "$PWD" --focus=false --json 2>/dev/null) || return 0
+        printf '%s' "$split_output" | command jq -r '.block_ids[0] // empty' 2>/dev/null
       }
 
       nvim() {
@@ -127,12 +125,12 @@
             command nvim "$@"
             ;;
           *)
-            local herdr_editor_split_pane_id
-            herdr_editor_split_pane_id=$(_open_herdr_editor_split)
+            local rex_editor_split_block_id
+            rex_editor_split_block_id=$(_open_rex_editor_split)
             command nvim "$@"
             local nvim_status=$?
-            if [[ -n "$herdr_editor_split_pane_id" ]]; then
-              command herdr pane close "$herdr_editor_split_pane_id" >/dev/null 2>&1 || true
+            if [[ -n "$rex_editor_split_block_id" ]]; then
+              command rex block close "$rex_editor_split_block_id" >/dev/null 2>&1 || true
             fi
             return $nvim_status
             ;;
@@ -143,16 +141,16 @@
         nvim "$@"
       }
 
-      # プロンプト表示時に現在ブランチの PR を Herdr サイドバーへ非同期反映する。
-      # herdr-pr-metadata 側で workspace ごとに1分キャッシュするため、
+      # プロンプト表示時に現在ブランチの PR 番号を Rex のペインのラベルへ非同期反映する。
+      # rex-pr-label 側でペインごとに1分キャッシュするため、
       # 通常のプロンプト表示を GitHub API 待ちでブロックしない。
-      _herdr_refresh_pr_metadata() {
-        [[ -n "''${HERDR_WORKSPACE_ID:-}" ]] || return 0
-        command -v herdr-pr-metadata >/dev/null 2>&1 || return 0
-        command herdr-pr-metadata >/dev/null 2>&1 &!
+      _rex_refresh_pr_label() {
+        [[ -n "''${REX_BLOCK:-}" ]] || return 0
+        command -v rex-pr-label >/dev/null 2>&1 || return 0
+        command rex-pr-label >/dev/null 2>&1 &!
       }
       autoload -Uz add-zsh-hook
-      add-zsh-hook precmd _herdr_refresh_pr_metadata
+      add-zsh-hook precmd _rex_refresh_pr_label
 
       # Git公式のgit-prompt.shを使用してブランチ名を表示（Nix管理のgitパッケージから読み込み）
       source ${pkgs.git}/share/git/contrib/completion/git-prompt.sh

@@ -36,25 +36,35 @@
     "frontend-design": "off"
   },
   "hooks": {
-    "SessionStart": [
+    "Notification": [
       {
-        "matcher": "*",
+        "matcher": "permission_prompt",
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/hanabusa.kotaro/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
+            "command": "python3 ~/.claude/hooks/agent-status.py || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
     ],
     "Stop": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.config/herdr/agent-doing.py || true",
+            "command": "python3 ~/.claude/hooks/agent-status.py || true",
             "timeout": 5
           }
         ]
@@ -62,11 +72,10 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.config/herdr/agent-doing.py || true",
+            "command": "python3 ~/.claude/hooks/agent-status.py || true",
             "timeout": 5
           }
         ]
@@ -74,11 +83,32 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.config/herdr/agent-doing.py || true",
+            "command": "python3 ~/.claude/hooks/agent-status.py || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent-status.py || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent-status.py || true",
             "timeout": 5
           }
         ]

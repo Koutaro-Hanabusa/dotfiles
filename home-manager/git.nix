@@ -1,4 +1,4 @@
-{ pkgs, herdrPkg, ... }:
+{ pkgs, ... }:
 
 let
   # AI コミットメッセージ生成 + commit を一発で行う CLI。
@@ -39,92 +39,33 @@ let
     git commit -m "$msg"
   '';
 
-  # herdr のカスタムコマンド（prefix+shift+g の popup）から呼ばれる。
-  # リポジトリ内 <repo>/.worktrees/<branch> に git worktree を作成し、
-  # herdr ワークスペースとして開く（herdr 組み込みの worktrees.directory 方式ではなく
-  # リポジトリ内に置きたいので --path で明示する）。
-  herdr-worktree-new = pkgs.writeShellScriptBin "herdr-worktree-new" ''
-    set -eu
-
-    cwd="''${HERDR_ACTIVE_PANE_CWD:-$PWD}"
-    if ! git -C "$cwd" rev-parse --show-toplevel >/dev/null 2>&1; then
-      echo "❌ git リポジトリではありません: $cwd" >&2
-      read -r _
-      exit 1
-    fi
-    worktree_list=$(herdr worktree list --cwd "$cwd" --json)
-    root=$(printf '%s' "$worktree_list" | ${pkgs.jq}/bin/jq -er \
-      '.result.source.source_checkout_path // .result.source.repo_root')
-    source_cwd="$root"
-
-    fzf_status=0
-    choice=$(
-      cd "$root"
-      ${pkgs.git}/bin/git for-each-ref --format='%(refname:short)' refs/heads |
-        ${pkgs.fzf}/bin/fzf --print-query \
-          --prompt='🌱 ブランチ名（既存なら checkout、なければ作成）: ' \
-          --preview='${pkgs.git}/bin/git log --oneline --decorate -10 refs/heads/{} --'
-    ) || fzf_status=$?
-    if [ "$fzf_status" -ne 0 ] && [ "$fzf_status" -ne 1 ]; then
-      exit 0
-    fi
-    query=$(printf '%s\n' "$choice" | sed -n '1p')
-    selected=$(printf '%s\n' "$choice" | sed -n '2p')
-    branch="''${selected:-$query}"
-    [ -n "$branch" ] || exit 0
-
-    existing_path=$(printf '%s' "$worktree_list" |
-      ${pkgs.jq}/bin/jq -r --arg branch "$branch" \
-        '.result.worktrees | map(select(.branch == $branch))[0].path // empty')
-    if [ -n "$existing_path" ]; then
-      worktree_json=$(herdr worktree open --cwd "$source_cwd" --path "$existing_path" --focus --json)
-      if printf '%s' "$worktree_json" | ${pkgs.jq}/bin/jq -e '.result.already_open == true' >/dev/null; then
-        exit 0
-      fi
-    else
-      # ブランチ名の "/" はディレクトリ名として安全な "-" に置換
-      slug=$(printf %s "$branch" | tr '/' '-')
-
-      # .worktrees/ を各リポジトリの .git/info/exclude で無視する
-      # （グローバル gitconfig なし方針のため、リポジトリローカルに追記する）
-      exclude=$(git -C "$root" rev-parse --git-path info/exclude)
-      if ! grep -qxF ".worktrees/" "$exclude" 2>/dev/null; then
-        echo ".worktrees/" >> "$exclude"
-      fi
-
-      worktree_json=$(herdr worktree create --cwd "$source_cwd" --branch "$branch" \
-        --path "$root/.worktrees/$slug" --focus --json)
-    fi
-
-    if pane_id=$(printf '%s' "$worktree_json" | ${pkgs.jq}/bin/jq -er '.result.root_pane.pane_id'); then
-      herdr pane run "$pane_id" vim >/dev/null 2>&1 || \
-        echo "⚠️ worktree は作成しましたが、vim を起動できませんでした" >&2
-    else
-      echo "⚠️ worktree は作成しましたが、主 pane を特定できませんでした" >&2
-    fi
-  '';
-
-  # zsh の precmd から非同期で呼び、現在ブランチの open PR を Herdr の
-  # workspace metadata に反映する。通信失敗時は既存表示を維持する。
-  herdr-pr-metadata = pkgs.writeShellScriptBin "herdr-pr-metadata" ''
+  # zsh の precmd から非同期で呼び、現在ブランチの open PR 番号を Rex のペインの
+  # ラベル（"PR #123"）に出す。手で付けたラベルは上書きしない（"shell" か "PR #" で
+  # 始まるときだけ触る）。通信失敗時は既存表示を維持する。
+  rex-pr-label = pkgs.writeShellScriptBin "rex-pr-label" ''
     set -u
 
-    workspace_id="''${HERDR_WORKSPACE_ID:-}"
-    [ -n "$workspace_id" ] || exit 0
+    block="''${REX_BLOCK:-}"
+    [ -n "$block" ] || exit 0
+    command -v rex >/dev/null 2>&1 || exit 0
 
-    root=$(${pkgs.git}/bin/git rev-parse --show-toplevel 2>/dev/null) || exit 0
+    set_label() {
+      current=$(rex block inspect "$block" --json 2>/dev/null |
+        ${pkgs.jq}/bin/jq -r '.block.label // ""') || return 0
+      [ "$current" = "$1" ] && return 0
+      case "$current" in
+        ""|shell|"PR #"*) rex block rename "$block" "$1" >/dev/null 2>&1 || true ;;
+      esac
+    }
+
+    root=$(${pkgs.git}/bin/git rev-parse --show-toplevel 2>/dev/null) || { set_label shell; exit 0; }
     branch=$(${pkgs.git}/bin/git -C "$root" branch --show-current 2>/dev/null) || exit 0
+    [ -n "$branch" ] || { set_label shell; exit 0; }
 
-    if [ -z "$branch" ]; then
-      ${herdrPkg}/bin/herdr workspace report-metadata "$workspace_id" \
-        --source dotfiles:pr-metadata --clear-token pr >/dev/null 2>&1 || true
-      exit 0
-    fi
-
-    state_dir="''${TMPDIR:-/tmp}/herdr-pr-metadata"
+    state_dir="''${TMPDIR:-/tmp}/rex-pr-label"
     ${pkgs.coreutils}/bin/mkdir -p "$state_dir"
-    workspace_slug=$(printf '%s' "$workspace_id" | ${pkgs.coreutils}/bin/tr -c 'A-Za-z0-9._-' '_')
-    cache="$state_dir/$workspace_slug"
+    block_slug=$(printf '%s' "$block" | ${pkgs.coreutils}/bin/tr -c 'A-Za-z0-9._-' '_')
+    cache="$state_dir/$block_slug"
     lock="$cache.lock"
 
     ${pkgs.coreutils}/bin/mkdir "$lock" 2>/dev/null || exit 0
@@ -156,11 +97,9 @@ let
 
     pr_number=$(printf '%s' "$pr_json" | ${pkgs.jq}/bin/jq -r '.[0].number // empty')
     if [ -n "$pr_number" ]; then
-      ${herdrPkg}/bin/herdr workspace report-metadata "$workspace_id" \
-        --source dotfiles:pr-metadata --token "pr=PR #$pr_number" >/dev/null 2>&1 || exit 0
+      set_label "PR #$pr_number"
     else
-      ${herdrPkg}/bin/herdr workspace report-metadata "$workspace_id" \
-        --source dotfiles:pr-metadata --clear-token pr >/dev/null 2>&1 || exit 0
+      set_label shell
     fi
 
     printf '%s\n%s\n' "$root" "$branch" > "$cache"
@@ -171,8 +110,7 @@ in
 
   home.packages = [
     gac
-    herdr-worktree-new
-    herdr-pr-metadata
+    rex-pr-label
   ];
 
   programs.lazygit = {

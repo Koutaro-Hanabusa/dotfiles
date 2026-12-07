@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.config/herdr/agent-doing.py || true",
+            "command": "python3 ~/.claude/hooks/agent-status.py codex || true",
             "timeout": 5
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.config/herdr/agent-doing.py || true",
+            "command": "python3 ~/.claude/hooks/agent-status.py codex || true",
             "timeout": 5
           }
         ]
@@ -27,7 +27,41 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.config/herdr/agent-doing.py || true",
+            "command": "python3 ~/.claude/hooks/agent-status.py codex || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent codex --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5,
+            "statusMessage": "Loading Rex terminal context"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent-status.py codex || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/agent-status.py codex || true",
             "timeout": 5
           }
         ]

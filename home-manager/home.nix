@@ -61,7 +61,7 @@ in
     # Network / Utilities
     curl
     jq # Claude/Codex の hook・statusLine、grafana-cloud skill 等が依存
-    chafa # show-image skill がエージェントの隣の herdr ペインへ画像を描画する
+    chafa # show-image skill がエージェントの隣の Rex ペインへ画像を描画する
 
     # AI CLI
     # Anthropic 公式の pre-built バイナリ（overlay は flake.nix で適用）。
@@ -155,9 +155,6 @@ in
     ".config/herdr/config.toml".source = mkLink "herdr/config.toml";
     ".config/herdr/sounds".source = mkLink "herdr/sounds";
     # Claude Code / Codex の hooks から呼び、各エージェントの作業をサイドバーに出す
-    ".config/herdr/agent-doing.py".source = mkLink "herdr/agent-doing.py";
-    # エージェントの状態でペインの背景色を変える常駐スクリプト（下の launchd.agents で起動）
-    ".config/herdr/agent-tint.py".source = mkLink "herdr/agent-tint.py";
     # Rex（キー設定のみ管理。~/.config/rex/ 丸ごとではなく init.lua だけをリンクする）
     ".config/rex/init.lua".source = mkLink "rex/init.lua";
     # エージェントの状態で Rex のペインの背景色を変える常駐スクリプト（下の launchd.agents で起動）
@@ -166,22 +163,8 @@ in
 
   programs.home-manager.enable = true;
 
-  # herdr のエージェント状態（作業中=緑 / 停止=赤）をペインの背景色に出す常駐プロセス。
-  # herdr が止まると終了し、KeepAlive で起動し直す。スクリプトを編集したら
-  # `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.herdr-agent-tint` で反映する。
-  launchd.agents.herdr-agent-tint = {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "${pkgs.python3}/bin/python3"
-        "${config.home.homeDirectory}/.config/herdr/agent-tint.py"
-      ];
-      KeepAlive = true;
-      RunAtLoad = true;
-    };
-  };
-
-  # 上の Rex 版。Rex のサーバーが止まると終了し、KeepAlive で起動し直す。スクリプトを編集したら
+  # エージェントの状態（作業中=緑 / 未確認の停止=赤）を Rex のペインの背景色に出す常駐プロセス。
+  # Rex のサーバーが止まると終了し、KeepAlive で起動し直す。スクリプトを編集したら
   # `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.rex-agent-tint` で反映する。
   launchd.agents.rex-agent-tint = {
     enable = true;
