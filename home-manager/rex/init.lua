@@ -9,6 +9,9 @@ rex.bind("ctrl+b>shift+r", "client.config.reload")
 rex.bind("ctrl+b>g", "pane.go_to") -- Go to Anything
 rex.bind("ctrl+b>b", "client.sidebar.toggle")
 rex.bind("cmd+b", "client.sidebar.toggle") -- herdr の cmd+b（ghostty 経由の prefix+b）と同じ
+-- サイドバーを Activity 表示（目のアイコン。分割ペインも出るがエージェントのないタブは出ない）と
+-- 通常のタブ一覧で切り替える。e は eye の e。
+rex.bind("cmd+e", "client.sidebar.activity.toggle")
 
 -- --- セッション（herdr のワークスペース） ---
 rex.bind("ctrl+b>w", "session.switch")
