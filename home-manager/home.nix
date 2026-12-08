@@ -160,6 +160,8 @@ in
     ".config/herdr/agent-tint.py".source = mkLink "herdr/agent-tint.py";
     # Rex（キー設定のみ管理。~/.config/rex/ 丸ごとではなく init.lua だけをリンクする）
     ".config/rex/init.lua".source = mkLink "rex/init.lua";
+    # エージェントの状態で Rex のペインの背景色を変える常駐スクリプト（下の launchd.agents で起動）
+    ".config/rex/agent-tint.py".source = mkLink "rex/agent-tint.py";
   };
 
   programs.home-manager.enable = true;
@@ -173,6 +175,20 @@ in
       ProgramArguments = [
         "${pkgs.python3}/bin/python3"
         "${config.home.homeDirectory}/.config/herdr/agent-tint.py"
+      ];
+      KeepAlive = true;
+      RunAtLoad = true;
+    };
+  };
+
+  # 上の Rex 版。Rex のサーバーが止まると終了し、KeepAlive で起動し直す。スクリプトを編集したら
+  # `launchctl kickstart -k gui/$(id -u)/org.nix-community.home.rex-agent-tint` で反映する。
+  launchd.agents.rex-agent-tint = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${pkgs.python3}/bin/python3"
+        "${config.home.homeDirectory}/.config/rex/agent-tint.py"
       ];
       KeepAlive = true;
       RunAtLoad = true;
