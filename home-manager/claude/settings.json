@@ -36,17 +36,6 @@
     "frontend-design": "off"
   },
   "hooks": {
-    "Notification": [
-      {
-        "matcher": "permission_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "herdr notification show 'Claude Code' --body '許可が必要です' --sound request 2>/dev/null || true"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "matcher": "*",
@@ -60,15 +49,6 @@
       }
     ],
     "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "input=$(cat); if [ \"$(printf '%s' \"$input\" | jq -r '.stop_hook_active // false')\" = \"true\" ]; then exit 0; fi; herdr notification show 'Claude Code' --body '作業が完了しました' --sound done 2>/dev/null || true"
-          }
-        ]
-      },
       {
         "matcher": "",
         "hooks": [
