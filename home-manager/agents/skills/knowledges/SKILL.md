@@ -26,12 +26,15 @@ description: Koutaro の home/work ナレッジ（~/.kb）を検索・保存す�
 - notebook（`<nb>`）は検索と同じ基準で home か work を選ぶ。
 
 1. `kb search "<語>" -n <nb> -l` で既存ノートを探す。AI Search は反映が遅れるのでローカルで調べる。
-2. 同じ話題のノートがあれば、そのファイル（`~/.kb/<nb>/knowledge/...`）を直接編集して追記・修正し、frontmatter の `updated:` を現在時刻にする。なければ新規作成する。`--no-edit` を省くとエディタが開いて止まる。
+2. 同じ話題のノートがあれば、`git -C ~/.kb/<nb> status -s -- <file>` が空であることを確かめてから、そのファイル（`~/.kb/<nb>/knowledge/...`）を直接編集して追記・修正し、frontmatter の `updated:` を現在時刻にする。未コミットの変更があれば、ほかの人の書きかけを公開しないよう編集せずユーザーに伝える。同じ話題のノートがなければ新規作成する。`--no-edit` を省くとエディタが開いて止まる。
    ```sh
    kb add --folder <nb>:knowledge -t "<タイトル>" --tags knowledge -c - --no-edit <<'EOF'
    <本文>
    EOF
    ```
    タイトルは後で検索する語を含む1行の要約にする。タイトルがそのままファイル名になるので、`/` や `~` などのパス記号は入れない。本文は結論、根拠（確認したコマンドや出典）、適用範囲を短く書く。
-3. `git -C ~/.kb/<nb> status -s` を見て、自分が触ったノートと `.index`（kb が自動生成し、常に未コミットのファイル）しかなければ `kb sync -n <nb>` でプッシュする。ほかの未コミット Markdown があれば同期せず、ユーザーに伝える。git の pull や stash を自分で実行しない（`.index` が衝突する）。プッシュすると GitHub Actions が AI Search へ同期し、MCP 検索から見つかるようになる。
-4. 最終回答の末尾に、保存・更新したノート（`<nb>/knowledge/xxx.md`）を1行で添える。同期に失敗したら未送信であることも伝える。
+3. `git -C ~/.kb/<nb> status -s` を見て、自分が触ったノートと `.index`（kb が自動生成し、常に未コミットのファイル）しかなければ `kb sync -n <nb>` でプッシュする。ほかの未コミット Markdown があれば同期せず、ユーザーに伝える。git の pull や stash は自分で実行しない（次の手順の復旧を除く）。プッシュすると GitHub Actions が AI Search へ同期し、MCP 検索から見つかるようになる。
+4. `kb sync` は内部で `git pull --rebase --autostash` を使うため、取り込んだコミットが `.index` を変えていると退避分を戻すときに競合する。同期後に `git -C ~/.kb/<nb> status -sb` を確認する。
+   - 競合（`UU`）が `.index` だけなら、その各パスを `git -C ~/.kb/<nb> checkout HEAD -- <path>` で戻し、`kb reconcile <nb>` で作り直す。`git -C ~/.kb/<nb> stash list` の先頭が `autostash` で、`git -C ~/.kb/<nb> stash show --name-only stash@{0}` が `.index` だけなら `git -C ~/.kb/<nb> stash drop` する。
+   - `.index` 以外が競合した、`ahead` が残る、または `kb sync` がエラーで終わったら、それ以上触らずユーザーに伝える。
+5. 最終回答の末尾に、保存・更新したノート（`<nb>/knowledge/xxx.md`）を1行で添える。同期に失敗したら未送信であることも伝える。
