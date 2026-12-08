@@ -150,7 +150,6 @@ in
     ".codex/config.toml".source = mkLink "codex/state.toml";
     ".codex/agents".source = mkLink "codex/agents";
     ".codex/hooks.json".source = mkLink "codex/hooks.json";
-    ".codex/hooks".source = mkLink "codex/hooks";
     ".codex/AGENTS.md".source = mkLink "codex/AGENTS.md";
 
     # Herdr（設定と音源のみ管理。~/.config/herdr/ にはログ・ソケット等のランタイムファイルがあるため丸ごと symlink しない）

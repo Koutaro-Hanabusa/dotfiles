@@ -12,15 +12,6 @@
       {
         "hooks": [
           {
-            "async": true,
-            "command": "python3 ~/.codex/hooks/kb-save.py",
-            "type": "command"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
             "type": "command",
             "command": "python3 ~/.config/herdr/agent-doing.py || true",
             "timeout": 5
