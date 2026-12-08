@@ -1,0 +1,11 @@
+-- Rex のキー設定。herdr（home-manager/herdr/config.toml）と同じ prefix+キーでペインを操作する。
+-- 編集後は `rex config reload`（または Rex の Reload Config）で反映する。
+rex.bind("ctrl+b>v", "pane.split.right")
+rex.bind("ctrl+b>-", "pane.split.down")
+rex.bind("ctrl+b>h", "pane.focus.left")
+rex.bind("ctrl+b>j", "pane.focus.down")
+rex.bind("ctrl+b>k", "pane.focus.up")
+rex.bind("ctrl+b>l", "pane.focus.right")
+rex.bind("ctrl+b>x", "pane.close")
+rex.bind("ctrl+b>z", "pane.zoom")
+rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" }) -- ctrl+b 自体も端末に送れるように

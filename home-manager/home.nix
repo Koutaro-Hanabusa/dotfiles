@@ -160,6 +160,8 @@ in
     ".config/herdr/agent-doing.py".source = mkLink "herdr/agent-doing.py";
     # エージェントの状態でペインの背景色を変える常駐スクリプト（下の launchd.agents で起動）
     ".config/herdr/agent-tint.py".source = mkLink "herdr/agent-tint.py";
+    # Rex（キー設定のみ管理。~/.config/rex/ 丸ごとではなく init.lua だけをリンクする）
+    ".config/rex/init.lua".source = mkLink "rex/init.lua";
   };
 
   programs.home-manager.enable = true;
