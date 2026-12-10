@@ -213,6 +213,25 @@
         fuck "$@"
       }
 
+      # Docker Desktop のバックエンドがハングしたときに 1 回で起こし直す。
+      # 旧プロセスが残ったまま起動すると broken pipe で落ちるので、全滅を待ってから start する。
+      # 原因調査用に、殺す前のスタックを ~/Library/Logs/docker-hang/ に残す。
+      docker-revive() {
+        local d=~/Library/Logs/docker-hang/$(date +%Y%m%d-%H%M%S) p i
+        local -a pids
+        mkdir -p $d
+        for p in $(pgrep -f 'Docker.app/Contents/MacOS/com.docker.(backend|virtualization)'); do
+          sample $p 3 -file $d/$p.txt >/dev/null 2>&1 &
+          pids+=($!)
+        done
+        (( $#pids )) && wait $pids
+        rmdir $d 2>/dev/null
+        docker desktop stop --timeout 20 >/dev/null 2>&1
+        pkill -9 -f /Applications/Docker.app/
+        for i in {1..30}; do pgrep -qf /Applications/Docker.app/ || break; sleep 1; done
+        docker desktop start --timeout 180 && docker info --format 'Docker {{.ServerVersion}} OK'
+      }
+
       # ── ナレッジ（kb: 自作の Rust 製ナレッジ CLI） ──
 
       # ナレッジを fzf でブラウズして閲覧。`kb open` が fzf + glow を内包する。
