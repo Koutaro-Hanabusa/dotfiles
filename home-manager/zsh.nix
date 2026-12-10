@@ -229,6 +229,11 @@
         docker desktop stop --timeout 20 >/dev/null 2>&1
         pkill -9 -f /Applications/Docker.app/
         for i in {1..30}; do pgrep -qf /Applications/Docker.app/ || break; sleep 1; done
+        if pgrep -qf /Applications/Docker.app/; then
+          echo "docker-revive: 旧プロセスが終了しないため起動を中止した" >&2
+          pgrep -lf /Applications/Docker.app/ >&2
+          return 1
+        fi
         docker desktop start --timeout 180 && docker info --format 'Docker {{.ServerVersion}} OK'
       }
 
