@@ -46,6 +46,7 @@ in
     neovim
     neovim-remote
     stylua
+    imagemagick # image.nvim の processor = "magick_cli" が magick を PATH から使う
 
     # Modern CLI Tools
     fd
