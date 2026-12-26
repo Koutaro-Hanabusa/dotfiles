@@ -336,20 +336,6 @@ Mason経由で自動インストール。
 Claude Code 本体は Nix（`nix-claude-code` overlay）で管理する。
 `zsh.nix` の `claude()` ラッパーが `~/.nix-profile/bin/claude` に `--mcp-config ~/.mcp.json` を付けて起動する。
 
-### カスタムエージェント
-
-タスクに応じて専門のサブエージェントに委譲される。
-
-| エージェント | 役割 |
-|-------------|------|
-| `@.react-pro` | React専門 |
-| `@.frontend-developer` | フロントエンド全般 |
-| `@.golang-pro` | Go言語専門 |
-| `@.backend-developer` | バックエンド全般 |
-| `@.laravel-pro` | Laravel専門 |
-| `@.qa-expert` | QA・テスト専門 |
-| `@.task-distributor` | タスク分配 |
-
 ### カスタムコマンド
 
 | コマンド | 説明 |
