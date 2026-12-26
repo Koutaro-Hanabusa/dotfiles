@@ -59,6 +59,9 @@ home-manager/claude/image-cache/
 home-manager/claude/skills/hunk-review
 home-manager/agents/skills/hunk-review
 
+# AI-DLC プラグイン: home.nix の activation で非公開リポジトリの clone への symlink を貼る
+home-manager/claude/skills/ai-dlc
+
 # home-manager switch のたびに /nix/store のハッシュ違いで symlink 先が変わる
 home-manager/karabiner/karabiner.json
 

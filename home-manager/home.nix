@@ -198,4 +198,14 @@ in
     run ln -sfn "${hunkPkg}/skills/hunk-review" \
       "$HOME/dotfiles/home-manager/agents/skills/hunk-review"
   '';
+
+  # AI-DLC（非公開リポジトリ）を Claude Code のプラグインとして読み込む。
+  # 本体はこの公開リポジトリに置かず、手元の clone へのリンクだけを張る（リンクは gitignore 済み）。
+  # プロジェクトごとの設定は、対象のプロジェクトで /ai-dlc:setup を実行して作る。
+  home.activation.linkAiDlc = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    aiDlc="$HOME/ghq/github.com/Koutaro-Hanabusa/ai-driven-development-template/.agents/skills"
+    if [ -f "$aiDlc/.claude-plugin/plugin.json" ]; then
+      run ln -sfn "$aiDlc" "$HOME/dotfiles/home-manager/claude/skills/ai-dlc"
+    fi
+  '';
 }
