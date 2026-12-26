@@ -340,7 +340,6 @@ Claude Code 本体は Nix（`nix-claude-code` overlay）で管理する。
 
 | コマンド | 説明 |
 |---------|------|
-| `/fetch_today` | 今日の情報を取得 |
 | `/review` | PRレビュー |
 
 ### インストール済みプラグイン
