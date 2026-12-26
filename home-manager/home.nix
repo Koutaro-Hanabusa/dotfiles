@@ -61,7 +61,7 @@ in
 
     # Network / Utilities
     curl
-    jq # Claude/Codex の hook・statusLine、grafana-cloud skill 等が依存
+    jq # Claude/Codex の hook・statusLine 等が依存
     chafa # show-image skill がエージェントの隣の Rex ペインへ画像を描画する
 
     # AI CLI
@@ -128,10 +128,8 @@ in
     ".agents/skills/development-principles".source = mkLink "agents/skills/development-principles";
     ".agents/skills/empirical-prompt-tuning".source = mkLink "agents/skills/empirical-prompt-tuning";
     ".agents/skills/frontend-design".source = mkLink "agents/skills/frontend-design";
-    ".agents/skills/grafana-cloud".source = mkLink "agents/skills/grafana-cloud";
     ".agents/skills/home-memo".source = mkLink "agents/skills/home-memo";
     ".agents/skills/hunk-review".source = mkLink "agents/skills/hunk-review";
-    ".agents/skills/job-hunter".source = mkLink "agents/skills/job-hunter";
     ".agents/skills/knowledges".source = mkLink "agents/skills/knowledges";
     ".agents/skills/nix-dotfiles".source = mkLink "agents/skills/nix-dotfiles";
     ".agents/skills/show-image".source = mkLink "agents/skills/show-image";
@@ -148,7 +146,6 @@ in
 
     # Codex（共有設定は /etc/codex/config.toml、ここは自動更新されるローカル状態のみ）
     ".codex/config.toml".source = mkLink "codex/state.toml";
-    ".codex/agents".source = mkLink "codex/agents";
     ".codex/hooks.json".source = mkLink "codex/hooks.json";
     ".codex/AGENTS.md".source = mkLink "codex/AGENTS.md";
 
