@@ -336,12 +336,6 @@ Mason経由で自動インストール。
 Claude Code 本体は Nix（`nix-claude-code` overlay）で管理する。
 `zsh.nix` の `claude()` ラッパーが `~/.nix-profile/bin/claude` に `--mcp-config ~/.mcp.json` を付けて起動する。
 
-### カスタムコマンド
-
-| コマンド | 説明 |
-|---------|------|
-| `/review` | PRレビュー |
-
 ### インストール済みプラグイン
 
 有効なプラグインは `home-manager/claude/settings.json` の `enabledPlugins` を正とする（ドリフト防止のためここでは一覧のみ）。
