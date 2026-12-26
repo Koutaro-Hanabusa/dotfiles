@@ -10,7 +10,7 @@
 
 ## Home Manager
 
-- `.nix` ファイルを変更したら、コミット前に `home-manager switch --flake ~/dotfiles` を実行する。
+- `.nix`、`flake.lock`、リンク対象のファイル構成を変更したら、コミット前に `.claude/skills/verify/SKILL.md` の手順で差分を確認して適用する。`home-manager switch --flake ~/dotfiles` を直接実行すると、作業ツリーに残る未依頼の変更まで適用される。
 - `mkOutOfStoreSymlink` で管理している設定ファイルは、通常は編集内容が即時反映される。実際のリンク先を確認してから完了とする。
 - 設定の変更後は、必要な適用コマンドまたは対象ファイルの実体確認を行う。
 
