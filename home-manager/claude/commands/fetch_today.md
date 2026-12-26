@@ -1,5 +1,5 @@
 ---
-allowed-tools:slack_get_channel_history
+description: 今日の Slack チャンネル投稿とスレッドを日付別の Markdown にまとめる
 ---
 
 ## Execution Steps

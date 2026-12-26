@@ -29,9 +29,8 @@ kb search "<企業名>|<キーワード>" -n home
 | 業界動向（FE専門枠の統合ポジション化） | `home/knowledge/エンタメ系企業でFE専門職が統合ポジションに置き換わっている（2026-08時点）.md` |
 | 企業別の面接対策 | `home/knowledge/cybozu-casual-interview-prep.md` ほか。`kb search "<企業名>" -n home` で探す |
 
-> 過去に `~/.claude/projects/-Users-1126buri-dev/memory/project_job_search_2026.md` に候補リストを
-> 置いていたが、プロジェクト別 memory は別ディレクトリで作業していると読み込まれないため kb に移した。
-> memory 側は残っているが**参照するな**（内容が分岐する）。
+> `~/.claude/projects/-Users-1126buri-dev/memory/project_job_search_2026.md` の候補リストは古いので参照しない。
+> 正は上の kb ノート。
 
 ## ユーザープロフィール（2026-08 時点）
 
@@ -131,7 +130,6 @@ kb search "<企業名>|<キーワード>" -n home
 ### 3. 応募管理 (`track`)
 
 候補リストのノートを直接更新する（`kb search` でパスを取り → Edit → `kb sync`）。
-`kb edit` は存在しない。
 
 **管理項目**: 企業名 / ポジション / ステータス（興味あり・応募準備中・応募済・書類通過・面接中・内定・見送り）/
 応募日 / 次のアクション / メモ / **リストアップ軸4条件の判定**（応募段階で再確認）

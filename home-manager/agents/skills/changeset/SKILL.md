@@ -15,12 +15,10 @@ monorepo の git diff を解析し、`.changeset/` ファイルを下書き生�
 ### Step 1: 変更パッケージの特定
 
 ```bash
-# ベースブランチとの diff から変更ファイルを取得
-git diff --name-only HEAD~1
-# または staging されたファイル
-git diff --name-only --cached
-# またはベースブランチ指定
+# ベースブランチとの diff から変更ファイルを取得（main は実際のベースブランチに置き換える）
 git diff --name-only main...HEAD
+# 未コミットの変更も含める場合はステージ済みファイルを足す
+git diff --name-only --cached
 ```
 
 変更されたファイルパスから、どのパッケージが影響を受けているかを特定する:
