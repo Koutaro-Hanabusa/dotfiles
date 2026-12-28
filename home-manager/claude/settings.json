@@ -18,8 +18,7 @@
       "Bash(jq:*)",
       "Bash(rg:*)",
       "Write(~/.kb/**)",
-      "Edit(~/.kb/**)",
-      "mcp__time__get_current_time"
+      "Edit(~/.kb/**)"
     ],
     "deny": [
       "Bash(git push --force:*)",
@@ -29,6 +28,7 @@
     ],
     "defaultMode": "auto"
   },
+  "disabledMcpjsonServers": ["serena"],
   "model": "opus[1m]",
   "skillOverrides": {
     "grafana-cloud": "off",
