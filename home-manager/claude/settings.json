@@ -133,7 +133,7 @@
     "slack@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "ponytail@ponytail": true,
+    "ponytail@ponytail": false,
     "eli5@claude-community": true,
     "pstack@cursor-plugins": true
   },
