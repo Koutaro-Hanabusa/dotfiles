@@ -59,6 +59,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "p=$(jq -r '.plugins[\"pstack@cursor-plugins\"][0].installPath // empty' ~/.claude/plugins/installed_plugins.json 2>/dev/null); [ -n \"$p\" ] && printf '%s\\n' \"コードの変更、レビュー、PR、またはコードがどう動いているか・なぜそうなっているかの調査を始めるときは、$p/skills/poteto-mode/SKILL.md を読んで pstack の poteto-mode に従う。選んだ手順書の手順は省かずに TaskCreate へ写してから進める。一般的な知識の質問や一言で済む依頼には使わない。ユーザーが「poteto-mode なしで」と言ったセッションでは使わない。CLAUDE.md と食い違うときは CLAUDE.md を優先する。\"; true",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
@@ -133,7 +143,7 @@
     "slack@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "ponytail@ponytail": true,
+    "ponytail@ponytail": false,
     "eli5@claude-community": true,
     "pstack@cursor-plugins": true
   },
