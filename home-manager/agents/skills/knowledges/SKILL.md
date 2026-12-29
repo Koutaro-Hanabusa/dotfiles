@@ -33,6 +33,6 @@ description: Koutaro の home/work ナレッジ（~/.kb）を検索・保存す�
    EOF
    ```
    タイトルは後で検索する語を含む1行の要約にする。タイトルがそのままファイル名になるので、`/` や `~` などのパス記号は入れない。本文は結論、根拠（確認したコマンドや出典）、適用範囲を短く書く。
-3. `git -C ~/.kb/<nb> status -s` を見て、自分が触ったノートと `.index`（kb が自動生成し、常に未コミットのファイル）しかなければ `kb sync -n <nb>` でプッシュする。ほかの未コミット Markdown があれば同期せず、ユーザーに伝える。git の pull や stash は自分で実行しない。プッシュすると GitHub Actions が AI Search へ同期し、MCP 検索から見つかるようになる。
+3. `git -C ~/.kb/<nb> status -s` を見て、自分が触ったノートと `.index`（kb が自動生成し、常に未コミットのファイル）しかなければ `kb sync -n <nb>` でプッシュする。ほかの未コミット Markdown があれば同期せず、ユーザーに伝える。`kb sync` は Markdown しか stage しないので、Markdown 以外の変更は同期を止める理由にしない。git の pull や stash は自分で実行しない。プッシュすると GitHub Actions が AI Search へ同期し、MCP 検索から見つかるようになる。
 4. `kb sync` は内部で `git pull --rebase --autostash` を使うため、取り込んだコミットが `.index` を変えていると退避分を戻すときに競合する。同期後に `git -C ~/.kb/<nb> status -sb` を確認し、競合（`UU`）、`ahead`、`kb sync` のエラーのどれかがあれば、それ以上触らずに状態と `git -C ~/.kb/<nb> stash list` の内容をユーザーに伝える。`.index` の行番号はノートの ID なので、checkout・`kb reconcile`・stash drop で直すと ID が変わり、復旧元も失う。
 5. 最終回答の末尾に、保存・更新したノート（`<nb>/knowledge/xxx.md`）を1行で添える。同期に失敗したら未送信であることも伝える。
