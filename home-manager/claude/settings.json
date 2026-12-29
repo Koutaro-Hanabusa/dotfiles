@@ -132,7 +132,8 @@
     "typescript-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "eli5@claude-community": true
+    "eli5@claude-community": true,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
     "cloudflare": {
@@ -163,6 +164,12 @@
       "source": {
         "source": "github",
         "repo": "anthropics/claude-plugins-community"
+      }
+    },
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
       }
     }
   },
