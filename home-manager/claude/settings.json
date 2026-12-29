@@ -59,6 +59,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s\\n' 'burio-mode は常時有効。コードの変更、調査、レビュー、PR のように手間をかけて正確に進める作業を始めるときは、~/.claude/skills/burio-mode/SKILL.md を読んで従う。ちょっとした質問や一言で済む依頼には使わない。ユーザーが「burio-mode なしで」と言ったセッションでは使わない。'",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
