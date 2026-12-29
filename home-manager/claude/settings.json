@@ -28,8 +28,10 @@
     ],
     "defaultMode": "auto"
   },
-  "disabledMcpjsonServers": ["serena"],
   "model": "opus[1m]",
+  "disabledMcpjsonServers": [
+    "serena"
+  ],
   "skillOverrides": {
     "grafana-cloud": "off",
     "empirical-prompt-tuning": "off",
@@ -181,7 +183,6 @@
       "effortLevel": "xhigh"
     }
   },
-  "advisorModel": "fable",
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
@@ -189,10 +190,10 @@
   "editorMode": "vim",
   "verbose": false,
   "preferredNotifChannel": "terminal_bell",
+  "switchModelsOnFlag": false,
   "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true,
   "feedbackSurveyState": {
     "lastShownTime": 1754061737891
-  },
-  "switchModelsOnFlag": false
+  }
 }
