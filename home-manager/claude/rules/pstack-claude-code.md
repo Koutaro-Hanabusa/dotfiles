@@ -4,6 +4,7 @@ pstack のスキルが Cursor にしかない手段を指示したら、Claude C
 
 | pstack の指示 | Claude Code での手段 |
 | --- | --- |
+| 手順書の手順を todo に写す（アダプタの言う `TodoWrite`） | `TaskCreate` で写し、進むたびに `TaskUpdate` で更新する。`TodoWrite` はない |
 | コミット前の `/deslop`（cursor-team-kit） | 差分に `/simplify` を走らせる |
 | Bugbot の起動や待機 | `/code-review` を走らせ、その指摘を Bugbot の指摘と同じ手順で一件ずつ判断する |
 | `control-ui`、`control-cli`（cursor-team-kit） | `run` スキルで起動する。ブラウザは chrome-devtools か playwright の MCP で操作し、スクリーンショットか録画を残す |
