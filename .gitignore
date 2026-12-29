@@ -48,6 +48,19 @@ home-manager/claude-otel-monitoring/.env.*
 # Claude Code - その他のランタイムファイル
 home-manager/claude/plugins/plugin-catalog-cache.json
 home-manager/claude/stats-cache.json
+home-manager/claude/plugins/plugin-directory-cache-v2.json
+home-manager/claude/plugins/store/
+home-manager/claude/plugins/synced/
+home-manager/claude/plugins/.trash/
+home-manager/claude/skills/synced/
+home-manager/claude/skills/.trash/
+home-manager/claude/state/
+home-manager/claude/feedback/
+home-manager/claude/gh-pr-status-cache.json
+home-manager/claude/cc-plugin-buddy/
+home-manager/claude/rm-guard/
+home-manager/claude/.ponytail-active
+__pycache__/
 
 # Claude Code - Chrome native messaging host（マシン固有パスを含む自動生成ラッパー）
 home-manager/claude/chrome/
