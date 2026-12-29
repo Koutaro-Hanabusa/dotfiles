@@ -69,6 +69,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/kb-unsynced.sh || true",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
