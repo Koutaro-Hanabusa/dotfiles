@@ -65,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf '%s\\n' 'burio-mode は常時有効。コードの変更、調査、レビュー、PR のように手間をかけて正確に進める作業を始めるときは、~/.claude/skills/burio-mode/SKILL.md を読んで従う。ちょっとした質問や一言で済む依頼には使わない。ユーザーが「burio-mode なしで」と言ったセッションでは使わない。'",
+            "command": "p=$(jq -r '.plugins[\"pstack@cursor-plugins\"][0].installPath // empty' ~/.claude/plugins/installed_plugins.json 2>/dev/null); [ -n \"$p\" ] && printf '%s\\n' \"コードの変更、調査、レビュー、PR のように手間をかけて正確に進める作業を始めるときは、$p/skills/poteto-mode/SKILL.md を読んで pstack の poteto-mode に従う。ちょっとした質問や一言で済む依頼には使わない。ユーザーが「poteto-mode なしで」と言ったセッションでは使わない。CLAUDE.md と食い違うときは CLAUDE.md を優先する。\"; true",
             "timeout": 5
           }
         ]
